@@ -10,7 +10,7 @@
 void Copter::run_rate_controller_main()
 {
     // set attitude and position controller loop time
-    const float last_loop_time_s = AP::scheduler().get_last_loop_time_s();
+    const float last_loop_time_s = AP::scheduler().get_last_loop_time_s();      // 初始为1/400，之后为ins采样间隔
     pos_control->set_dt_s(last_loop_time_s);
     attitude_control->set_dt_s(last_loop_time_s);
 

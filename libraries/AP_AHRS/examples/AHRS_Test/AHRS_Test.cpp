@@ -30,9 +30,9 @@ public:
     void init_ardupilot() override {};
     void load_parameters() override {};
     void init() {
-        BoardConfig.init();
-        ins.init(100);
-        ahrs.init();
+        BoardConfig.init();     // 初始化飞控板基本配置，包括gpio、sbus驱动初始化，系统RTC设置，SD卡初始化
+        ins.init(100);          // 惯性传感器采样频率初始化，为多级滤波器使能并分配内存，
+        ahrs.init();            // 更新飞控板安装角度，并配置到imu和磁罗盘；使能多源传感器融合算法（dcm or ekf）
     }
     AP_Int32 unused_log_bitmask;
     struct LogStructure log_structure[1] = {
@@ -52,18 +52,18 @@ static DummyVehicle vehicle;
 // choose which AHRS system to use
 // AP_AHRS_DCM ahrs = AP_AHRS_DCM::create(barometer, gps);
 auto &ahrs = vehicle.ahrs;
-
+// 在硬件启动时，调用一次setup()，main()函数隐藏在HAL
 void setup(void)
 {
     vehicle.init();
-    serial_manager.init();
+    serial_manager.init();      // 根据不同串口协议，初始化串口（波特率，端口）
     AP::compass().init();
     if (!AP::compass().read()) {
         hal.console->printf("No compass detected\n");
     }
     AP::gps().init();
 }
-
+// 在AP_HAL中循环调用
 void loop(void)
 {
     static uint16_t counter;

@@ -449,15 +449,15 @@ void AP_BoardConfig::init()
     // PARAMETER_CONVERSION - Added: APR-2022
     vehicleSerialNumber.convert_parameter_width(AP_PARAM_INT16);
 
-    board_setup();
+    board_setup();      // 根据不同硬件平台，执行特定初始化操作，对gpio口和sbus进行初始化
 
 #if AP_RTC_ENABLED
-    AP::rtc().set_utc_usec(hal.util->get_hw_rtc(), AP_RTC::SOURCE_HW);
+    AP::rtc().set_utc_usec(hal.util->get_hw_rtc(), AP_RTC::SOURCE_HW);  // 设置系统时间，依赖于gps、mavlink系统及硬件rtc
 #endif
 
     if (_boot_delay_ms > 0) {
         uint16_t delay_ms = uint16_t(_boot_delay_ms.get());
-        if (hal.util->was_watchdog_armed() && delay_ms > 200) {
+        if (hal.util->was_watchdog_armed() && delay_ms > 200) {     // 判断是不是看门狗复位
             // don't delay a long time on watchdog reset, the pilot
             // may be able to save the vehicle
             delay_ms = 200;
